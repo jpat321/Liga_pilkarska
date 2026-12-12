@@ -1,5 +1,8 @@
+#include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -18,6 +21,18 @@ struct Druzyna {
     int bramkiStracone = 0;
     int punkty = 0;
 };
+
+struct Mecz {
+    int gospodarz = 0;   
+    int gosc = 0;
+};
+
+
+const int MAX_GOLI = 5;                    
+const double SREDNIA_GOLI_W_MECZU = 2.7;   
+const bool POKAZUJ_MECZE = true;           
+
+std::mt19937 generator;                    
 
 bool wczytajDruzyny(const std::string& sciezka, std::vector<Druzyna>& druzyny) {
     std::ifstream plik(sciezka);
@@ -63,7 +78,15 @@ bool wczytajDruzyny(const std::string& sciezka, std::vector<Druzyna>& druzyny) {
     return !druzyny.empty();
 }
 
-int main() {
+
+
+int main(int argc, char* argv[]) {
+    unsigned ziarno = static_cast<unsigned>(std::time(nullptr));
+    if (argc > 1) {
+        ziarno = static_cast<unsigned>(std::atoi(argv[1]));
+    }
+    generator.seed(ziarno);
+
     std::vector<Druzyna> druzyny;
 
     if (!wczytajDruzyny("dane/superlig_dane.csv", druzyny)) {
@@ -75,6 +98,7 @@ int main() {
     for (const auto& d : druzyny) {
         std::cout << d.nazwa << " | ELO: " << d.elo << "\n";
     }
+
 
     return 0;
 }
