@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 struct Druzyna {
     std::string nazwa;
@@ -78,7 +79,61 @@ bool wczytajDruzyny(const std::string& sciezka, std::vector<Druzyna>& druzyny) {
     return !druzyny.empty();
 }
 
+int bilans(const Druzyna& d) {
+    return d.bramkiZdobyte - d.bramkiStracone;
+}
 
+std::vector<std::vector<Mecz>> stworzTerminarz(int n) {
+    std::vector<int> uklad;
+    for (int i = 0; i < n; i++) {
+        uklad.push_back(i);
+    }
+    std::shuffle(uklad.begin(), uklad.end(), generator);
+
+    std::vector<std::vector<Mecz>> wszystkie;
+
+    for (int k = 0; k < n - 1; k++) {
+        std::vector<Mecz> kolejka;
+        for (int i = 0; i < n / 2; i++) {
+            int a = uklad[i];
+            int b = uklad[n - 1 - i];
+            Mecz m;
+            if ((k + i) % 2 == 0) {
+                m.gospodarz = a;
+                m.gosc = b;
+            } else {
+                m.gospodarz = b;
+                m.gosc = a;
+            }
+            kolejka.push_back(m);
+        }
+        wszystkie.push_back(kolejka);
+
+        int ostatni = uklad[n - 1];
+        for (int i = n - 1; i > 1; i--) {
+            uklad[i] = uklad[i - 1];
+        }
+        uklad[1] = ostatni;
+    }
+
+    for (int k = 0; k < n - 1; k++) {
+        std::vector<Mecz> kolejka;
+        for (const auto& m : wszystkie[k]) {
+            Mecz rewanz;
+            rewanz.gospodarz = m.gosc;
+            rewanz.gosc = m.gospodarz;
+            kolejka.push_back(rewanz);
+        }
+        wszystkie.push_back(kolejka);
+    }
+
+    std::shuffle(wszystkie.begin(), wszystkie.end(), generator);
+    for (auto& kolejka : wszystkie) {
+        std::shuffle(kolejka.begin(), kolejka.end(), generator);
+    }
+
+    return wszystkie;
+}
 
 int main(int argc, char* argv[]) {
     unsigned ziarno = static_cast<unsigned>(std::time(nullptr));
@@ -98,6 +153,17 @@ int main(int argc, char* argv[]) {
     for (const auto& d : druzyny) {
         std::cout << d.nazwa << " | ELO: " << d.elo << "\n";
     }
+
+    int n = static_cast<int>(druzyny.size());
+    if (n < 2 || n % 2 != 0) {
+        std::cerr << "Liczba druzyn musi byc parzysta (w pliku jest " << n << ").\n";
+        return 1;
+    }
+
+    int liczbaKolejek = 2 * (n - 1);
+    std::cout << "Liczba kolejek: " << liczbaKolejek << ", ziarno losowania: " << ziarno << "\n";
+
+    std::vector<std::vector<Mecz>> terminarz = stworzTerminarz(n);
 
 
     return 0;
