@@ -12,7 +12,7 @@ Jakub Patoła | Stworzenie szkieletu projektu, przygotowanie i wczytanie danych 
 
 Filip Faleńczyk | Dodanie CMake do projektu, dodanie podstawowych narzędzi symulacji do ułatwienia pracy. Stworzenie terminarzu.
 
-Piotr Zajchowski | Stworzenie symulacji meczu i aktualizacji statystyk drużyn.
+Piotr Zajchowski | Stworzenie symulacji meczu, sortowania i kontroli tabeli końcowej oraz zapisu wyników do pliku.
 
 
 
@@ -26,6 +26,8 @@ Terminarz który generuje system meczu każdy z każdym tak aby symulować rozgr
 Symulacja meczu:
 Za rozgrywanie pojedynczych spotkań odpowiada zestaw funkcji opartych na rankingu ELO oraz elementach losowości. Najpierw program wylicza prawdopodobieństwo wygranej gospodarza na podstawie różnicy punktów ELO obu zespołów, doliczając bonus za grę na własnym stadionie. Następnie dla każdej drużyny losowana jest dyspozycja dnia (forma), która wpływa na oczekiwaną liczbę bramek w danym spotkaniu. Ostateczny wynik losowany jest z rozkładu Poissona z górnym limitem goli na drużynę, aby uniknąć nierealistycznych rezultatów. Po każdym meczu statystyki obu zespołów (rozegrane mecze, punkty, bilans bramkowy oraz zwycięstwa, remisy i porażki) są automatycznie aktualizowane, a wynik spotkania wypisywany jest w konsoli.
 
+Tabela końcowa, kontrola i zapis wyników:
+Po rozegraniu wszystkich kolejek drużyny są sortowane według standardowych zasad ligowych: w pierwszej kolejności decyduje liczba punktów, następnie bilans bramkowy, a przy dalszym remisie liczba bramek zdobytych. Gotowa tabela jest wypisywana w konsoli oraz automatycznie zapisywana do pliku `tabela.txt`. Dodatkowo program uruchamia funkcję kontrolną (`sprawdzWyniki`), która weryfikuje spójność symulacji. Sprawdza, czy każdy zespół rozegrał komplet spotkań oraz czy suma bilansów bramkowych wszystkich drużyn wynosi dokładnie 0.
 
 
 
