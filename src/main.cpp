@@ -194,6 +194,53 @@ void zagrajMecz(Druzyna& gospodarz, Druzyna& gosc) {
     }
 }
 
+bool czyWyzej(const Druzyna& a, const Druzyna& b) {
+    if (a.punkty != b.punkty) {
+        return a.punkty > b.punkty;
+    }
+    if (bilans(a) != bilans(b)) {
+        return bilans(a) > bilans(b);
+    }
+    return a.bramkiZdobyte > b.bramkiZdobyte;
+}
+
+void wypiszTabele(const std::vector<Druzyna>& tabela, std::ostream& out) {
+    out << std::left << std::setw(8) << "Miejsce" << std::setw(24) << "Druzyna"
+        << std::right << std::setw(4) << "M" << std::setw(5) << "Pkt"
+        << std::setw(10) << "Bramki" << std::setw(8) << "Bilans" << "\n";
+    out << std::string(59, '-') << "\n";
+
+    for (int i = 0; i < static_cast<int>(tabela.size()); i++) {
+        const Druzyna& d = tabela[i];
+        std::string bramki = std::to_string(d.bramkiZdobyte) + ":" + std::to_string(d.bramkiStracone);
+        out << std::left << std::setw(8) << i + 1 << std::setw(24) << d.nazwa
+            << std::right << std::setw(4) << d.rozegrane << std::setw(5) << d.punkty
+            << std::setw(10) << bramki
+            << std::showpos << std::setw(8) << bilans(d) << std::noshowpos << "\n";
+    }
+}
+
+void sprawdzWyniki(const std::vector<Druzyna>& tabela, int liczbaKolejek) {
+    int suma = 0;
+    bool wszystkoOk = true;
+    for (const auto& d : tabela) {
+        suma += bilans(d);
+        if (d.rozegrane != liczbaKolejek) {
+            wszystkoOk = false;
+        }
+    }
+    if (suma != 0) {
+        wszystkoOk = false;
+    }
+
+    if (wszystkoOk) {
+        std::cout << "Kontrola: kazda druzyna rozegrala " << liczbaKolejek
+                  << " meczow, suma bilansow = 0 -> OK\n";
+    } else {
+        std::cout << "Kontrola: BLAD w wynikach!\n";
+    }
+}
+
 int main(int argc, char* argv[]) {
     unsigned ziarno = static_cast<unsigned>(std::time(nullptr));
     if (argc > 1) {
@@ -231,6 +278,21 @@ int main(int argc, char* argv[]) {
         for (const auto& mecz : terminarz[k]) {
             zagrajMecz(druzyny[mecz.gospodarz], druzyny[mecz.gosc]);
         }
+    }
+
+    std::sort(druzyny.begin(), druzyny.end(), czyWyzej);
+
+    std::cout << "\n=== TABELA KONCOWA ===\n";
+    wypiszTabele(druzyny, std::cout);
+    std::cout << "\n";
+    sprawdzWyniki(druzyny, liczbaKolejek);
+
+    std::ofstream plik("tabela.txt");
+    if (plik.is_open()) {
+        wypiszTabele(druzyny, plik);
+        std::cout << "Tabela zapisana w pliku tabela.txt\n";
+    } else {
+        std::cout << "Nie udalo sie zapisac pliku tabela.txt\n";
     }
 
     return 0;
