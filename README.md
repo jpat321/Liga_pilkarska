@@ -29,7 +29,19 @@ Za rozgrywanie pojedynczych spotkań odpowiada zestaw funkcji opartych na rankin
 Tabela końcowa, kontrola i zapis wyników:
 Po rozegraniu wszystkich kolejek drużyny są sortowane według standardowych zasad ligowych: w pierwszej kolejności decyduje liczba punktów, następnie bilans bramkowy, a przy dalszym remisie liczba bramek zdobytych. Gotowa tabela jest wypisywana w konsoli oraz automatycznie zapisywana do pliku `tabela.txt`. Dodatkowo program uruchamia funkcję kontrolną (`sprawdzWyniki`), która weryfikuje spójność symulacji. Sprawdza, czy każdy zespół rozegrał komplet spotkań oraz czy suma bilansów bramkowych wszystkich drużyn wynosi dokładnie 0.
 
+Przebieg działania programu w kilku krokach
 
+1. Program wczytuje dane drużyn z pliku dane/superlig_dane.csv oraz tworzy losowe ziarno do generatora.
+2. Sprawdza poprawność liczby drużyn i generuje terminarz meczy
+3. Rozgrywa mecze w kolejkach losując (z uwzględnieniem ELO) wynik końcowy meczu po czym aktualizuje te dane do tabeli końcowej 
+4. Po zakończeniu meczy sortuje drużyny w tabeli, uruchamia kontrolę wyników oraz i w końcu wypisuje w konsoli tabelę końcowa ligi i eksportuje to jako plik do tabela.txt
 
+*** INSTRUKCJA OBSŁUGI ***
 
+Do uruchomienia programu wymagany jest kompilator C++ (W tym projekcie uruchomiono go z g++)
+
+1. Po wczytaniu repo do pewnego katalogu należy do niego przejść w wierszu poleceń tak żeby było ...\Liga_pilkarska>
+2. W wierszu poleceń wpisujemy komendę do kompilacji pliku, tj. g++ src\main.cpp -o main.exe (można opcjonalnie to zrobić przy pomocy CMakeLists.txt)
+3. Po skompilowaniu programu w bieżącym katalogu głównym powstaje plik main.exe, który uruchamiamy z poziomu wiersza poleceń komendą .\main.exe
+4. Uzyskany wynik wyświetla się w jako tabela w konsoli, a status końcowy ligi jest eksportowany do katalogu głównego jako plik tabela.txt
 
